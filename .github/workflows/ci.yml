@@ -1,0 +1,45 @@
+name: CI - Train and Evaluate Models
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  run-training:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.10
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: List branch
+        run: echo "Branch: $GITHUB_REF"
+
+      - name: Run DecisionTree training (if file present)
+        run: |
+          if [ -f dtree/train.py ]; then
+            python dtree/train.py --out-model dtree/dtree_model.joblib --out-scaler dtree/dtree_scaler.joblib
+          else
+            echo "dtree/train.py not found -- skipping"
+          fi
+
+      - name: Run KernelRidge training (if file present)
+        run: |
+          if [ -f kernelridge/train2.py ]; then
+            python kernelridge/train2.py --out-model kernelridge/kr_model.joblib --out-scaler kernelridge/kr_scaler.joblib
+          else
+            echo "kernelridge/train2.py not found -- skipping"
+          fi
+
+      - name: Show generated files
+        run: ls -la
